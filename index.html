@@ -231,7 +231,8 @@ function facOptions(){
   const seen = new Map();
   for (const r of D.ing) { const k = docKey(r); if (!k) continue; if ((S.cc && r[2] !== S.cc) || (S.cli && r[8] !== S.cli) || (S.mes && r[1] !== S.mes)) continue; const o = seen.get(k) || {k, cli: r[8], v: 0, f: r[0]}; o.v += r[7]; seen.set(k, o); }
   if (S.fac && !seen.has(S.fac)) seen.set(S.fac, {k: S.fac, cli: '', v: null, f: ''});
-  const lst = [...seen.values()].sort((a, b) => a.f < b.f ? 1 : a.f > b.f ? -1 : 0);
+  const tipo = (d) => d.startsWith('Factura') ? 0 : d.startsWith('Nota de cr') ? 1 : 2, num = (d) => +d.split(' ').pop() || 0;
+  const lst = [...seen.values()].sort((a, b) => tipo(a.k) - tipo(b.k) || num(a.k) - num(b.k));
   selFac.replaceChildren(new Option('Todas las facturas (' + lst.length + ')', ''), ...lst.map((o) => new Option(o.k + ' · ' + fecha(o.f) + ' · ' + o.cli + ' · ' + fM(o.v), o.k)));
   selFac.value = S.fac;
 }
